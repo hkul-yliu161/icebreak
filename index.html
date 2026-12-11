@@ -112,7 +112,7 @@
 
     h1 {
       margin-bottom: 8px;
-      font-size: clamp(1.5rem, 5vw, 4rem);
+      font-size: clamp(1.05rem, 5vw, 4rem);
       line-height: 1.1;
       letter-spacing: -0.04em;
     }
@@ -139,13 +139,13 @@
 
     h2 {
       margin: 0;
-      font-size: clamp(1.55rem, 3vw, 2.2rem);
+      font-size: clamp(1.05rem, 3vw, 2.2rem);
       line-height: 1.2;
     }
 
     .chinese-heading {
       color: var(--slate);
-      font-size: 1.5rem;
+      font-size: 1.05rem;
       font-weight: 700;
     }
 
@@ -171,7 +171,7 @@
     .rules-list li {
       position: relative;
       padding-left: 48px;
-      font-size: 1.5rem;
+      font-size: 1.05rem;
       font-weight: 500;
       counter-increment: rule-counter;
     }
@@ -188,7 +188,7 @@
       background: var(--slate);
       color: var(--white);
       content: counter(rule-counter);
-      font-size: 1.5rem;
+      font-size: 1.05rem;
       font-weight: 800;
     }
 
@@ -203,7 +203,7 @@
     .rule-zh {
       display: block;
       color: var(--slate);
-      font-size: 1.5rem;
+      font-size: 1.05rem;
       line-height: 1.6;
     }
 
@@ -215,7 +215,7 @@
     .questions-intro {
       margin: -10px 0 22px;
       color: var(--slate);
-      font-size: 1.5rem;
+      font-size: 1.05rem;
       font-weight: 500;
     }
 
@@ -229,7 +229,7 @@
       display: flex;
       gap: 16px;
       align-items: flex-start;
-      min-height: 145px;
+      min-height: 105px;
       padding: 20px;
       border: 2px solid transparent;
       border-radius: 20px;
@@ -273,7 +273,7 @@
       border-radius: 12px;
       background: var(--slate);
       color: var(--white);
-      font-size: 1.5rem;
+      font-size: 1.05rem;
       font-weight: 800;
     }
 
@@ -285,7 +285,7 @@
       display: block;
       margin-bottom: 8px;
       color: var(--slate);
-      font-size: 1.5rem;
+      font-size: 1.05rem;
       font-weight: 700;
       line-height: 1.45;
     }
@@ -293,7 +293,9 @@
     .question-zh {
       display: block;
       color: var(--slate);
-      font-size: 1.5rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+
       line-height: 1.6;
     }
 
@@ -330,17 +332,11 @@
 
 <body>
   <main class="page-wrap">
-    <header class="hero">
-      <div class="hero-content">
-        <span class="eyebrow"></span>
-        <h1>Let’s break the ice </h1>
-
-      </div>
-    </header>
+ 
 
     <section class="rules-section" aria-labelledby="rules-title">
       <div class="section-heading">
-        <h2 id="rules-title">Rule</h2>
+        <h2 id="rules-title">Let’s break the ice</h2>
         <span class="chinese-heading"></span>
       </div>
 
@@ -367,7 +363,7 @@
 
     <section class="questions-section" aria-labelledby="questions-title">
       <div class="section-heading">
-        <h2 id="questions-title">Questions</h2>
+        <h2 id="questions-title"></h2>
         <span class="chinese-heading"></span>
       </div>
 
