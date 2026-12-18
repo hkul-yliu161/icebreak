@@ -1,0 +1,487 @@
+
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>常識問答比賽</title>
+<style>
+  :root {
+    color-scheme: light;
+    --yellow: #F2E13E; --slate: #5D6B87; --sand: #EDE7A7;
+    --mint: #8DC6C2; --ivory: #F3F3E8; --lemon: #F2E676;
+    --teal: #6C8D91; --sage: #A7BA95; --blue: #6AAABC;
+    --ink: #202938;
+    font-family: system-ui, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    color: var(--ink);
+    background: var(--mint);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--mint); }
+  main { width: min(760px, calc(100% - 2rem)); margin-inline: auto; padding-block: clamp(1rem, 5vw, 3rem); }
+  header, .card { padding: clamp(1rem, 4vw, 2rem); border-radius: 1.25rem; }
+  header { margin-bottom: 1rem; background: var(--slate); color: var(--ivory); }
+  .card { background: var(--ivory); border: 1px solid var(--teal); }
+  h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.4rem); }
+  h2 { font-size: clamp(1.25rem, 4vw, 1.8rem); line-height: 1.55; }
+  p, li { line-height: 1.65; }
+  #intro { margin-top: 0; }
+  #position { color: var(--slate); }
+  progress { display: block; width: 100%; height: .75rem; accent-color: var(--teal); }
+  button {
+    min-height: 44px; padding: .7rem 1rem; border: 1px solid var(--slate);
+    border-radius: .65rem; color: var(--ink); font: inherit; font-weight: 700;
+    cursor: pointer; touch-action: manipulation;
+  }
+  :focus-visible { outline: 3px solid var(--slate); outline-offset: 4px; }
+  .primary { background: var(--yellow); }
+  .primary:hover { background: var(--lemon); }
+  .secondary { background: var(--sage); }
+  .secondary:hover, .choice:hover { background: var(--lemon); }
+  .choice { display: block; width: 100%; margin-top: .65rem; text-align: left; background: var(--ivory); }
+  .tag { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: var(--lemon); font-weight: 800; }
+  #result, #total-result { font-size: clamp(1.25rem, 4vw, 2rem); font-weight: 800; }
+  .result-image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: min(100%, 320px);
+    max-height: 280px;
+    margin: .5rem auto 1.25rem;
+    object-fit: contain;
+  }
+  #review { padding-inline-start: 1.8rem; }
+  #review li { margin-bottom: .8rem; padding: .75rem; border: 1px solid var(--teal); border-radius: .65rem; overflow-wrap: anywhere; }
+  .verdict { display: inline-block; margin-top: .35rem; padding: .1rem .55rem; border-radius: .4rem; font-weight: 800; }
+  .correct { background: var(--lemon); }
+  .wrong { background: var(--mint); }
+</style>
+</head>
+<body>
+<main>
+
+  <section id="welcome" class="card">
+    <p id="intro"><center><h1>常識問答比賽</h1><br><img src="intro.png" width="15%"></center><br>全場共 199 題：第一階段 50 題、第二階段 50 題、第三階段 99 題。</p>
+    <center><button id="start" class="primary" type="button"><h2>開始</h2></button></center>
+    <noscript><p>請啟用 JavaScript 以開始遊戲。</p></noscript>
+  </section>
+
+  <section id="game" class="card" hidden>
+    <strong id="stage"></strong>
+    <p id="position"></p>
+    <progress id="progress" value="0" max="199" aria-label="全場作答進度"></progress>
+    <p id="bonus" class="tag" hidden>最後一題</p>
+    <h2 id="question" tabindex="-1"></h2>
+    <div id="choices" role="group" aria-labelledby="question"></div>
+  </section>
+
+  <section id="summary" class="card" hidden>
+    <h2 id="summary-title" tabindex="-1"></h2>
+    <p id="result"></p>
+    <img id="stage-image" class="result-image" alt="" hidden>
+    <p id="total-result" hidden></p>
+    <img id="total-image" class="result-image" alt="" hidden>
+    <ul id="breakdown" hidden></ul>
+    <center><button id="continue" class="primary" type="button"><h2>下一階段</h2></button></center>
+     <center><button id="replay" class="secondary" type="button" hidden><h2>再玩一次</h2></button></center>
+    <h3>本階段答案回顧</h3>
+    <ol id="review"></ol>
+  </section>
+</main>
+
+<!-- 每行：題目|選項 A|選項 B|選項 C|正確答案（1、2 或 3） -->
+<script id="bank" type="text/plain">
+戴在手腕的首飾（手鍊）英文是 bracelet，那麼戴在腳腕的首飾（腳鍊）英文是甚麼？|Footlet|Legglet|Anklet|3
+三個口字合成一個中文字是「品格」的「品」字，讀作「ban2（稟）」，那麼，三個牛字合成的字「犇」怎樣讀呢？|ban1 （奔）|ban2 （稟）|ban3 （鬢）|1
+由1開始至10的所有自然數相加的和是多少？|50|55|59|2
+中華人民共和國的國旗是「五星紅旗」，那麼越南的國旗是甚麼旗呢？|水星紅星|金星紅旗|火星紅旗|2
+地球大氣層中含量最豐富的氣體是氮氣，那麼，其次是甚麼呢？|氫氣|氦氣|氧氣|3
+一般而言，小提琴有多少條琴弦？|3|4|5|2
+香港男子偶像組合MIRROR中，年紀最大的是哪位成員？|王智德／Alton|陳瑞輝／Frankie|楊樂文／Lokman|2
+「天使麵」的意大利文原名Capelli d'angelo中，angelo解作天使，那麼Capelli是甚麼意思呢？|麵粉|頭髮|羽毛|2
+孟浩然所作的五言絕詩《春曉》之中，筆劃數最多的是哪一個字？|覺|曉|聲|1
+由1開始至100的所有自然數相加的和是多少？|5000|5050|5500|2
+世界七大洲之中，面積最大的是亞洲，那麼，其次是哪一個洲？|北美洲|南美洲|非洲|3
+地球大氣層中含量最豐富的氣體是氮氣，其次氧氣，那麼，第三是甚麼呢？|氫氣|氦氣|氬氣|3
+一般而言，鋼琴有多少個琴鍵？|88|92|108|1
+小說、電影《哈利波特》系列中，男主角哈利額頭上有一道疤痕，那麼，該道疤痕是甚麼形狀的呢？|貓掌|羽毛|閃電|3
+日文的「たこ焼き」是章魚燒，那麼，「卵焼き」是甚麼呢？|串燒雞肉|玉子燒|大阪燒|2
+選擇題，以下四字詞中，哪一個不是成語？|春道列樹|高山景行|梅妻鶴子|1
+最小的質數，同時亦是唯一的偶數質數是甚麼？|0|2|8|2
+地球上，海拔最高的山峰是哪一座？|珠穆朗瑪峰（聖母峰、額菲爾士峰）|乞力馬扎羅山（克里曼加羅山、非洲屋脊）|白朗峰（阿爾卑斯山的最高峰）|1
+頒發予物理、化學、生理學或醫學、文學、和平等領域有傑出貢獻的人士，根據瑞典化學家諾貝爾遺囑設立的獎項是甚麼？|諾貝爾獎|圖靈獎|菲爾茲獎|1
+歐盟的盟歌，耳熟能詳的《快樂頌》，是來自貝多芬第幾交響曲的一節？|5|7|9|3
+一般而言，印刷四分色模式（CMYK）中，K是代表甚麼顏色呢？|青色（湛藍）|洋紅色|黑色|3
+「費南雪」，又稱「金磚蛋糕」，法文原名financier，那麼，financier是甚麼意思呢？|金融家|未婚夫|金磚|1
+選擇題，以下哪一個詞語有劇團又或戲班的意思？|桃園|梅園|梨園|3
+請將6質因數分解。|1*6|2*3|1+2+3|2
+字面意思為「白色的房子」，摩洛哥最大的城市是甚麼？|馬拉喀什|卡薩布蘭卡|蒙布朗|2
+於1903年獲頒諾貝爾物理學獎，首位獲得諾貝爾獎的女性是誰？|瑪莉·居禮（居禮夫人）|珍妮花·道德納|德蘭修女|1
+選擇題，以下哪一幅畫不是17世紀的荷蘭黃金時代畫家楊·維梅爾（Johannes Vermeer）的作品？|戴珍珠耳環的少女（Girl with a Pearl Earring）|天文學家（The Astronomer）|夜巡（The Night Watch）|3
+截至二零二六年十一月，香港票房收入最高的電影是復仇者聯盟4：終局之戰，那麼，香港票房收入最高的香港電影是哪一齣？|毒舌大狀|破·地獄|九龍城寨之圍城|2
+廣東話是「擦鞋」，日文是「胡麻を擂る／ごまをする」，那麼，以下哪個英文熟語同樣解作「諂媚」呢？|Serve the tea|Polish the apple|Play cat and mouse|2
+李白詩《黄鶴樓送孟浩然之廣陵》，第一句是「故人西辭黃鶴樓」，那麼第二句是甚麼？|此地空餘黃鶴樓|千里江陵一日還|煙花三月下揚州|3
+大於1的自然數中，只有1與該數本身兩個正因數的數，稱為質數（素數），那麼，除了1和該數本身以外，還有其他正因數的數，稱作甚麼？|混雜數|量數|合成數|3
+「白宮」是美國的總統府，那麼，「玫瑰宮（Casa Rosada）」是哪個國家的總統府呢？|法國|阿根廷|玻利維亞|2
+蜥蜴是爬蟲類動物，那麼，蠑螈是甚麼類動物？|爬蟲類|兩棲類|哺乳類|2
+唐滌生改編、著名的粵劇戲寶《帝女花》之中，女主角長平公主是哪位明朝皇帝的女兒？|明太祖朱元璋（洪武帝）|明成祖朱棣（永樂帝）|明思宗朱由檢（崇禎帝）|3
+黑森林蛋糕（又稱黑森林車厘子蛋糕）由脆餅麵團、鮮忌廉、車厘子酒、車厘子和朱古力碎組成，洋溢酒香和香濃朱古力風味，那麼黑森林蛋糕是起源自哪個國家呢？|法國|意大利|德國|3
+中文是「靈丹妙藥」或者「萬能的解決方案」，那麼，以下哪個英文熟語同樣解作「可以解決一切問題的方法」呢？|Gold pill|Silver bullet|Holly wand|2
+宋朝抗金名將岳飛，姓岳，名飛，字甚麼？|鴻銘|鵬舉|雲長|2
+心算題，一日有多少秒？|24|86400|120600|2
+「上帝已死」（Gott ist tot ）是哪一位德國哲學家的名言？|愛因斯坦|尼采|康德|2
+蜥蜴是爬蟲類動物，蠑螈兩棲類動物，那麼，蝙蝠是甚麼類動物？|爬蟲類|兩棲類|哺乳類|3
+《愛情是一隻自由的鳥兒》，是一首著名的女中音詠嘆調，出自比才的歌劇，中文改編版的第一句是「愛情不過是一種普通的玩意兒　一點也不稀奇」。那麼，這首歌是出自比才哪一齣歌劇？|茶花女|蝴蝶夫人|卡門|3
+朱古力的原材料是可可豆，那麼，可可豆產量最高的國家是哪裡？|象牙海岸（科特迪瓦）|加納|巴布亞新畿內亞（巴布亞紐幾內亞）|1
+英文中，Passion解作熱情，Passionate解作熱情洋溢，那麼，Impassioned是甚麼意思呢？|冷酷|漠然|熱切|3
+成語「青紅皂白」之中，皂是指甚麼顏色？|白色|肉色|黑色|3
+心算題，一年有多少星期？（四捨五入，整數作答）|49|52|77|2
+希臘神話中，太陽神是阿波羅，那麼阿波羅之孿生姐妹，月亮女神是誰？|阿蒂蜜絲（戴安娜、Diana）|雅典娜（米娜娃、Minerva）|阿芙蘿黛蒂（維納斯、Venus）|1
+八爪魚有八條腕（觸腕），那麼，有幾多個心臟呢？|1|2|3|3
+在歐洲，14-17世紀間，文藝復興引發了巨大變革，尤以藝術成就聞名於世，那麼，文藝復興畫壇三傑指的是達文西、米開朗基羅和誰？|維梅爾|拉斐爾|畢加索|2
+藍山咖啡產量稀少，價格昂貴，那麼「藍山」是在哪一個國家呢？|牙買加|埃塞俄比亞|古巴|1
+牛角包（croissant）是一種使用大量牛油烘烤、有酥皮和奶香味的麵包。那麼牛角包的原文croissant解作甚麼呢？|牛角|弓|新月|3
+成語「東床快婿」和「坦腹東床」是來自東晉時期哪一位書法家的故事呢？|王羲之|懷素|唐伯虎|1
+心算題，17的平方是多少？|1700|324|289|3
+1534年英格蘭宗教改革後，英格蘭教會（即英國聖公會）脫離了羅馬天主教會。這場改革的導火線是甚麼呢？|時任女王不願結婚|時任國王希望離婚|時任國王希望傳位予私生子|2
+愛因斯坦在同一年發表關於光電效應、布朗運動、狹義相對論、質量和能量關係（E = mc2）的四篇論文，該年被後人稱為「愛因斯坦奇蹟年」。那麼，愛因斯坦奇蹟年是哪一年呢？|1875|1905|1965|2
+選擇題，以下哪一幅畫是日本東京的國立西洋美術館的藏品？|達文西的《蒙娜麗莎》|莫奈的《睡蓮》|維梅爾的《戴珍珠耳環的少女》|2
+金球獎歷史悠久，是頒予足球員的獎項。截至二零二二年十一月，獲得金球獎最多次的球員是誰？|美斯|C朗拿度|朗拿度|1
+選擇題，以下那個不是希臘字母？|Я (/ja:/)|γ (/ˈɡæmə/)|κ (/ˈkæpə/)|1
+成語「醍醐灌頂」是指得到啟發、恍然大悟，那麼，「醍醐」是甚麼呢？|葡萄|奶酪|清水|2
+一天的0時0分至23時59分之間，時針和分針會重疊多少次？|24|23|22|3
+現在來說位於意大利那不勒斯，建立於西元前600年左右，古羅馬城市「龐貝城」，是因為甚麼而覆滅的呢？|瘟疫|火山爆發|海嘯|2
+三色貓（三毛貓、玳瑁貓、三花貓）大多是雄性還是雌性？|大多是雄性|大多是雌性|雌性雄性一半一半|2
+群青（Ultramarine）是提取自青金石的顏料，也是象徵聖母瑪麗亞的顏色。那麼「群青」是哪個色系的顏色呢？|白色|金色|藍色|3
+遊戲系列星之卡比的主角是卡比，卡比的外貌類似粉紅色球體。那麼，卡比的腳是甚麼顏色的呢？|灰|藍|紅|3
+白之戀人、白色針葉樹等著名日本手信都有使用法式餅乾「藍朵夏」，「藍朵夏」的法語「Langue de chat」之中，Langue解作「舌頭」，那麼chat解作甚麼？|麻雀|貓|青蛙|2
+《紅樓夢》中有一節提及「那個軟煙羅只有四樣顏色：一樣雨過天晴，一樣秋香色，一樣松綠的，一樣就是銀紅的。」當中「雨過天晴」是藍綠色，那麼，「秋香色」是哪個色系的顏色呢？|灰白色|黃綠色|紫紅色|2
+日本的短歌是和歌的一種形式，一般而言，是五・七・五・七・七的五句體。那麼，一首短歌有多少個音呢？|35|33|31|3
+傳說中可以測謊的大理石雕刻「真理之口」，是位於哪個城市呢？|法國巴黎|希臘雅典|意大利羅馬|3
+國際單位制（SI）的七個基本單位之一，開爾文（英語：kelvin； 符號：K），是甚麼的計量單位呢？|溫度|時間|質量|1
+日本的教堂聖父（ゴスペラーズ）、英國的國王歌手（The King's Singers）、香港的姬聲雅士（Gay Singers），都是哪一個音樂類型的樂隊？|無伴奏合唱|爵士音樂|鄉村音樂|1
+朱古力品牌neuhaus、GODIVA等，是來自哪個國家的呢？|瑞士|法國|比利時|3
+起源自以往採礦時會帶一種動物，如果動物死亡代表空氣不安全，作為警號。意思為危機的先兆，英文慣用語「煤礦中的○○」（○○ in a coalmine），○○是甚麼動物呢？|燕子 Swallow|喜鵲 Magpie|金絲雀 Canary|3
+顏真卿，字清臣，是著名的唐朝書法家。那麼，顏真卿擅長以下哪一種書法呢？|隸書|楷書|草書|2
+假如將地球看作球體，地球的圓周大約是40000 公里，那麼半徑大約是多少呢？（準確至兩位有效數字）|約6.4公里|約6400公里|約640000公里|2
+歐洲國家匈牙利的首都是哪個城市呢？|基輔|布魯塞爾|布達佩斯|3
+吸入之後人的聲音會變尖、可以應用在氣球或飛艇中、原子量最小的惰性氣體是甚麼？|氦（He）|氖（Ne）|氬（Ar）|1
+黃偉文作詞的流行曲《可惜我是水瓶座》中，有一句「要是回去，沒有止痛藥水，拿來長島冰茶換我半晚安睡。」那麼，一般而言，「長島冰茶」的主要成份包括氈酒（琴酒）、冧酒（蘭姆酒）、龍舌蘭、橙皮酒和哪一種酒呢？|威士忌|伏特加|日本清酒|2
+發行於1937年，迪士尼首部動畫長片，同時是史上第一部彩色動畫長片是甚麼？|雪姑七友（白雪公主）|小熊維尼|木偶奇遇記|1
+星座的英文Libra是天秤座，Scorpio是天蠍座，那麼Sagittarius是哪一個星座呢？|人馬座|雙子座|金牛座|1
+四書五經是四書和五經的合稱，是儒家的典籍。那麼，四書是指《論語》、《孟子》、《大學》和甚麼呢？|《詩經》|《尚書》|《中庸》|3
+小明是火星人，正從火星以每小時360公里的速度接近地球，那麼，換言之，小明每秒會接近地球幾多米呢？|60000|100|1|2
+選擇題，杜威圖書館分類法之中，分類號025涵蓋以下哪一個主題？|教堂管理|圖書館學|形而上學|2
+在清晨茂密樹林中的枝葉之間、或陽光由上至下透過較厚雲層的縫隙時、或太陽下山陽光由下至上透過雲層縫隙時，可以觀察到的廷得耳效應（英語：Tyndall effect）是甚麼現象？|透明介質內光程長度有局部偏差，使光線偏離原本路徑，使映像局部變光、變暗甚至變色。|空中的小水珠會和冰晶碰撞，使冰晶帶有正電、軟雹帶有負電，造成雲層上半部帶正電，下半部帶負電，使雲間的電位差不斷增加，直到足以放電。|光線透過膠體，光被懸浮的膠體粒子散射，膠體裏中沿入射光的垂直方向出現的一條光亮的「通路」。|3
+林夕填詞的流行曲《似是故人來》中，有一句「恨臺上卿卿，或臺下我我，不是我跟你。」那麼，成語「卿卿我我」是甚麼意思呢？|情侶之間言行親暱|宇宙萬物變幻無常|一次錯過後悔莫及|1
+三麗鷗公司創作的卡通人物「布甸狗（Pom Pom Purin）」有圓胖的軀體、戴啡色的帽子。那麼，布甸狗其實是甚麼品種的狗呢？|西伯利亞哈士奇|蘇格蘭牧羊犬|金毛尋回犬|3
+來自希臘神話中海神的羅馬名，海王星的英文是甚麼？|Mercury|Uranus|Neptune|3
+《關雎》是《詩經·國風·周南》的第一篇，第一句是「關關雎鳩、在河之洲，窈窕淑女、君子好逑。」那麼，之後的一句是甚麼？|參差荇菜、左右流之，窈窕淑女、寤寐求之。|參差荇菜、左右采之，窈窕淑女、琴瑟友之。|參差荇菜、左右芼之，窈窕淑女、鐘鼓樂之。|1
+北歐神話中的主神奧丁的座騎是八腳馬（斯雷普尼爾），八腳馬有八隻腳。希臘神話中看守冥界入口的是地獄三頭犬（克爾柏洛斯），三頭犬有三個頭。那麼，一隻八腳馬和三隻三頭犬合共有幾多個頭及幾多隻腳？|4頭、18腳|10頭、20腳|12頭、24腳|2
+死海是地球上地勢最低的湖泊，那麼死海湖面的海拔高度約為多少？|13米|-430米|-11250米|2
+表面有名為大紅斑的巨大反氣旋風暴，太陽系中體積最大的行星是甚麼？|土星|木星|海王星|2
+並非莎翁四大悲劇的著名悲劇《羅密歐與茱麗葉》之中，結局男女主角羅密歐茱麗葉殉情而死，那麼，羅密歐的死因到底是甚麼呢？|上吊|投河|服毒|3
+三麗鷗公司創作的卡通人物「Hello Kitty」的媽媽名叫Mary，嫲嫲名叫Margaret，那麼，妹妹叫甚麼名字呢？|Miffy|Mimmy|Melody|2
+天文台的英文是Observatory，水族館是Aquarium，那麼天象館或天象儀（星象儀）的英文是甚麼？|Planetarium|Stargazer|Aviary|1
+選擇題，陸游所作《沈園》 七言絕句二首之一：「城上斜陽畫角哀，沈園非復舊池臺。傷心橋下春波綠，曾是驚鴻照影來。」是以下哪種類型的詩呢？|邊塞詩|悼亡詩|閨怨詩|2
+一個直角三角形，三邊分別長3米、4米、5米，那麼面積是多少平方米？|6|12|20|1
+法國大革命時被廢黜，並於次年被送上斷頭台，當時的法國國王，王后瑪麗安東尼的丈夫是誰？|路易十四|路易十六|路易十八|2
+別名太白、啟明、或長庚，太陽系的八大行星中，第二近太陽的行星是甚麼？|水星|火星|金星|3
+長笛是木管樂器，小號是銅管樂器，那麼，色士風是哪一種樂器呢？|木管樂器|銅管樂器|敲擊樂器|1
+一般而言，所謂「北風」是指甚麼呢？|北方吹來的風|吹向北方的風|橫過北方的風|1
+Phobia是恐懼症，Acrophobia是畏高症，Agoraphobia是廣場恐懼症。那麼，Aurophobia 是指對甚麼的恐懼症呢？|極光|黃金|獨處|2
+「鹹」字的部首是「鹵」，那麼，「甜」字的部首是甚麼？|舌|甘|口|2
+光速約為每秒3 × 10^8 米，太陽和地球的距離約為1.5 × 10^11米，那麼光從太陽抵達地球約需要幾分鐘？|8|88|880|1
+雲呢拿又名香草、香子蘭，是甜品常用的香料。那麼，雲呢拿產量最高的國家是哪裡？|馬達加斯加|巴西|法國|1
+瑞典化學家諾貝爾發明了矽藻土炸藥（Dynamite），矽藻土炸藥其中一個主要成份是硝酸甘油。那麼，以下哪一項是同樣硝酸甘油的用途？|治療心臟衰竭|加速臭氧層分解|建造金字塔|1
+選擇題，以下哪一幅是後印象派畫家保羅·塞尚的作品？|天文學家|雅典學院|穿紅衣的塞尚夫人肖像|3
+誕生於1921年的 Chanel No.5香水（香奈兒五號香水），是影星瑪麗蓮夢露愛用的香水。那麼，以下哪一項是Chanel No.5的主要香調成份？|醛香|龍涎香|苦橙|1
+源自於恐水、吞嚥及呼吸困難等症狀，「hydrophobia」是哪一個病的舊稱？|濕疹|狂犬病|肺結核|2
+「油」字的部首是「水」，那麼，「酒」字的部首是甚麼？|水|酉|西|2
+慶祝活動包括食批（餡餅）和背誦圓周率比賽等等，圓周率日（π節）是每年的幾月幾日呢？|3月14日|6月28日|7月22日|1
+清廷1842年簽訂《南京條約》割讓香港島予英國、1860年《北京條約》割讓九龍半島，那麼，1898年簽訂，英國租借新界（界限街以北，深圳河以南）99年的條約是甚麼？|凡爾賽條約|展拓香港界址專條|維也納公約|2
+一般而言，牙膏可以防止蛀牙的活性成分是甚麼呢？|氰化物|氯化物|氟化物|3
+羅浮宮金字塔位於巴黎羅浮宮的主庭院拿破崙庭院，是一個用玻璃和金屬建造的巨大金字塔，於1989年落成。那麼，設計羅浮宮金字塔的建築師是誰？|貝聿銘|安藤忠雄|薩哈·哈帝|1
+「金閣寺」，日本京都的熱門旅遊景點，亦為世界文化遺產，那麼，「金閣寺」的正名是甚麼呢？|北山鹿苑禪寺|元離宮二條城|音羽山清水寺|1
+邀請函中常見的語句RSVP，詳寫是répondez s’il vous plaît，意思是甚麼？|待定|敬請回覆|副本抄送|2
+成語「邯鄲學步」指模仿不成，反而失去自我。出自戰國時代燕國有位年輕人羨慕邯鄲城人走路的美姿，前往學習。結果不但沒學成，連自己原來的步法都忘了，最後只有爬著回去。那麼，「邯鄲」是哪一個諸侯國的首都呢？|趙國|魏國|秦國|1
+2^10（2的10次方）是1024，那麼2^8（2的8次方）是多少？|64|256|512|2
+清廷與英國1842年簽訂《南京條約》，正本一式兩份，一份保存於英國國家檔案館，另一份保存在何處？|中華人民共和國香港特別行政區政府檔案處|聯合國日內瓦辦事處|中華民國國立故宮博物院|3
+一般而言，人類體內，流經下列哪一條血管的血液含氧量最高？|肺靜脈|肝門靜脈|上腔靜脈|1
+俄羅斯作曲家柴可夫斯基所作的三大芭蕾舞劇，是《天鵝湖》、《睡美人》和甚麼呢？|卡門|吉賽爾|胡桃夾子|3
+動畫《百變小櫻Magic咭》之中，小櫻姓木之本，知世姓大道寺，那麼，小狼姓甚麼？|原|林|李|3
+日文名「イチョウ（いちょう、icyou）」、果實名叫「ギンナン（ぎんなん、Ginnan」，英文名「Ginkgo」的落葉喬木是甚麼？|銀杏|松樹|樟樹|1
+成語「東施效顰」指盲目模仿他人，結果適得其反。那麼，當中的「顰」字是甚麼意思呢？|西施的名字|失敗|皺眉頭|3
+羅馬數字CVII，即是阿拉伯數字多少？|57|107|152|2
+端午節是每年農曆五月初五，傳說食糭、扒龍舟是為紀念戰國時期一位投江自盡的楚國詩人，那麼這個詩人是誰？|屈原|孟子|廉頗|1
+一般而言，進食之後，人類體內，流經下列哪一條血管的血液含有最多養分？|肺靜脈|肝門靜脈|上腔靜脈|2
+浪漫主義作曲家、鋼琴家李斯特，瘋魔萬千女士，引起「李斯特狂熱」，原因除了鋼琴技巧高超、表現力豐富、擅長即興演奏，還有以下哪一項？|身世可憐|相貌英俊|廚藝高超|2
+動畫《數碼暴龍》之中，天使獸由巴達獸進化而成，那麼，天女獸是由甚麼進化而成呢？|迪路獸|甲蟲獸|巴魯獸|1
+原子序數為2，元素「氦」的英文是「Helium」，源於希臘語「ἥλιος（helios）」。那麼，「ἥλιος（helios）」是甚麼意思呢？|死亡|太陽|時間|2
+成語「指鹿為馬」解作顛倒是非，出自奸臣獻鹿給秦二世，試探朝中大臣，指鹿為馬，令群臣選擇到底支持秦二世還是自己的故事。這個奸臣是誰呢？|胡亥|扶蘇|趙高|3
+三角形的內角和是180度，那麼四邊形的內角和是多少度？|360|540|720|1
+選擇題，「戰國七雄」是中國古代戰國時期七個較強大的諸侯國的統稱，那麼，以下哪一個諸侯國名列戰國七雄呢？|魯國|晉國|韓國|3
+一種中樞神經興奮劑，能暫時驅走睡意並恢復精力，主要來源是咖啡豆的植物生物鹼是甚麼？|尼古丁|可卡因|咖啡因|3
+《哈利路亞大合唱》是神劇《彌賽亞》中的選段，那麼，《彌賽亞》是哪位巴洛克音樂作曲家的作品？|韋華第|巴哈|韓德爾|3
+柯南·道爾爵士筆下《福爾摩斯探案集》之中，約翰·華生的職業除了軍醫、醫生、偵探助手之外，還有甚麼？|拳擊手|作家|圖書管理員|2
+英文「terrace」可以解作露天平台，「the terraces」可以解作體育館的階梯看台，那麼「rice terraces」是甚麼呢？|家庭菜園|曬穀場|梯田|3
+成語「汗牛充棟」中，「汗牛」指運送時，以牛負載，牛累得出汗；「充棟」指堆滿整幢房屋。那麼，「汗牛充棟」是指甚麼東西很多呢？|書籍|黃金|米穀|1
+一個半徑為5米的圓形，圓周是多少米？（準確至小數點後一位）|15.7|31.4|78.5|2
+清朝最為人熟悉的年號是康熙、雍正、乾隆，那麼，在康熙之前，滿清入關後第一位皇帝清世祖福臨的年號是甚麼？|洪武|順治|同治|2
+蝶豆花茶由蝶豆花瓣泡製而成，呈鮮豔深藍色。如果在蝶豆花茶中加入檸檬汁，會產生甚麼變化呢？|變作紫色|變作無色透明|產生白色沉澱物|1
+蕭邦鋼琴大賽為紀念他而舉辦，「鋼琴詩人」蕭邦是哪一個國家的作曲家、鋼琴家？|奧地利|烏克蘭|波蘭|3
+狂歡節，又譯作嘉年華，是意大利著名慶典，人們戴著各式各樣的精美面具巡遊。那麼，狂歡節是哪個城市的慶典呢？|馬德里|里斯本|威尼斯|3
+七月的英文July 來源於古羅馬的哪一位將軍？|儒略·凱撒（凱撒大帝）|屋大維（奧古斯都）|馬克·安東尼|1
+《醉翁亭記》之中，有「醉翁之意不在酒，在乎山水之間也」、「醉能同其樂，醒能述以文者，太守也」兩句。醉翁、太守即《醉翁亭記》作者，那麼作者是誰？|陶淵明|劉禹錫|歐陽修|3
+小明今年月薪有20000元，來年將會加薪百分之十六（16%），那麼小明來年的新月薪是多少元？|20016|20032|23200|3
+瘟疫醫生（Plague doctor）是中世紀時期負責治療某種患者的醫師，穿著塗蠟的厚重密不透風的長袍，戴著有凸出鳥喙的面具。那麼，瘟疫醫生是負責治療甚麼病的呢？|肺結核|黑死病|西班牙流感|2
+如果買到未熟的香蕉，可以用以下哪一種方法去催熟香蕉呢？|放入膠袋包住|曬太陽|放入冰箱（冰格）|1
+"Sixteen Going on Seventeen"、"My Favorite Things"、"Do-Re-Mi"等歌曲，是出自哪一齣音樂劇、電影的呢？|《仙樂飄飄處處聞》（The Sound of Music）|《夢斷城西》（West Side Story）|《芝加哥》（Chicago）|1
+芸亭（うんてい）是日本奈良時代末年，公卿石上宅嗣於平城京（現奈良縣奈良市）開設的設施。那麼，芸亭是日本最早的甚麼公開設施呢？|植物園|天文台|圖書館|3
+八月的英文August 來源於古羅馬的哪一位君主？|儒略·凱撒（凱撒大帝）|屋大維（奧古斯都）|馬克·安東尼|2
+成語「金玉其外，敗絮其中」指外表美好而內裡腐敗。出自明代劉基一篇文章，文中寫有人賣物，貨物外表看起來像金玉般華美，打開來內裡卻像爛棉絮。那麼，文中的貨物到底是甚麼？|書籍|棉襖|柑|3
+今天星期四，是平安夜。那麼，來年元日（一月一日）會是星期幾？|一|三|五|3
+世界遺產吳哥窟，建築宏偉浮雕細緻，是高棉帝國文化的代表。那麼，吳哥窟位於哪個國家？|印度|印尼|柬埔寨|3
+日蝕（日食）是當月球遮擋太陽光時，在地球上部分地區見到的天文現象。當中，日、月、地球連成一線，但月球無法完全遮掩太陽圓盤。太陽未被遮掩的部分呈環形，中間則是月球的陰影。這種情況的名稱是甚麼？|望月|全蝕帶|日環蝕|3
+第86屆奧斯卡金像獎最佳動畫片獎得主，主題曲〈Let It Go〉同時贏得最佳原創歌曲獎，2013年上畫的迪士尼動畫電影是甚麼？|《魔雪奇緣》（Frozen）|《哈爾移動城堡》（ハウルの動く城）|《玩轉腦朋友》（Inside Out）|1
+傳說耶穌降生時，東方三博士按伯利恆之星指引，到伯利恆朝拜耶穌基督。他們帶的禮物是黃金、乳香和甚麼呢？|麝香|沒藥|無花果|2
+Paella，俗稱西班牙海鮮飯，源於西班牙華倫西亞，材料有米、橄欖油和番紅花，再配以各種海鮮或肉。那麼，在華倫西亞語之中，Paella解作甚麼？|美味|鍋（煲）|燉煮|2
+「不惑之年」指的四十歲、「而立之年」指的是三十歲，那麼，「志學之年」指的是幾多歲？|二十歲|十五歲|十歲|2
+今年是2002年，小明開始讀中一。那麼，假設小明一直順利完成學業，會在哪一年開始讀中六？|2007|2008|2009|1
+濕婆，印度教三大主神之一，是宇宙、毀滅、再生之神。那麼，濕婆的妻子，別名薩蒂（Satī）意為「賢妻」、杜爾迦（Durgā）意為「難以接近的」、迦梨（Kālī）意為「黑色的」，這位女神是誰？|吉祥天女（拉克什米）|雪山神女（帕爾瓦蒂）|辯才天女（薩拉斯瓦蒂）|2
+部份繡球花（八仙花、紫陽花）的顏色會因應土壤的酸鹼度而變化，那麼，在酸性土壤中，可變色的大葉繡球是甚麼顏色的呢？|紅|黃|藍|3
+2009年列入聯合國教科文組織人類非物質文化遺產名錄，著名的劇目有《帝女花》、《紫釵記》等，香港紅伶有任劍輝、白雪仙等，這種廣東主流戲曲是甚麼？|崑曲|粵劇|南音|2
+電影《哈爾移動城堡》之中，女主角蘇菲被荒野女巫施法變成了甚麼？|火焰|稻草人|老婆婆|3
+喇沙（叻沙）是著名南洋的美食，混合各種香料、魚類和麵條。馬來語是Laksa，詞源自於古印度梵文的 Laksha，那麼，Laksha是甚麼意思呢？|數量極多|滑溜|辣味|1
+使用干支紀年，如果今年是甲午年，那麼，來年會是甚麼年？|乙丑|乙未|乙巳|2
+一包紙巾有7張，13包紙巾共有幾多張？|123|91|73|2
+安葬著多位英皇以及生物學家達爾文、作家狄更斯、物理學家牛頓等，位於英國倫敦的世界文化遺產是甚麼？|白金漢宮|西敏寺|倫敦塔|2
+原子序數為74，可用作燈泡燈絲，金屬「鎢」，是熔點最高的金屬元素。那麼，鎢的熔點約為攝氏幾度？|42|321|3422|3
+以竹製成，長度以唐制一尺八寸、十目九節為正格，單管、直吹的中國傳統吹管樂器是甚麼？|簫（洞簫）|嗩吶（啲打）|笛子（竹笛）|1
+番紅花又稱藏紅花，世界上最昂貴的香料。那麼，番紅花是取自植物的那一個部分呢？|花瓣|雌蕊|花萼|2
+英文中，pentagon是五邊形，hexagon是六邊形，decagon是甚麼形？|八邊形|九邊形|十邊形|3
+「鏡」是可以用以正衣冠的鏡，那麼「飛鏡」是指甚麼？|月亮|白雲|太陽|1
+ABCDE為連續的自然數，A最小，E最大 。A+B+C+D+E=100，E是多少？|18|20|22|3
+希臘神話中奧林匹斯十二主神之一，荷米斯（赫密士）除了是信使神、旅行者之神、商業神、運動員的保護神，還是甚麼神？|盜竊之神|月亮之神|戰神|1
+古稱「熒惑」，擁有以二氧化碳為主的大氣層，離太陽第四近的行星是甚麼？|水星|金星|火星|3
+《谿山行旅圖》為北宋畫家范寬的作品，長逾兩米，寬逾一米。構圖精緻，流水山石皆細心勾勒，呈現出立體的空間感，而人物、馬匹尺寸極小但活靈活現，喻為「宋畫第一」。那麼，《谿山行旅圖》現收藏於何處？|英國大英博物館|法國羅浮宮|中華民國國立故宮博物院|3
+香港本地法律採用普通法系統，特點是反覆參考判決先例（precedent），最終產生普遍的、約定俗成的法律（customary rules）。相對地，《中華人民共和國香港特別行政區維護國家安全法》採用的是哪種法系？|大陸法系|自然法|律令制|1
+英文的cereal（穀物）來自哪一位希臘女神的羅馬名？|阿緹蜜絲（Artemis）|該亞（Gaia）|得茉忒薾（Demeter）|3
+劉禹錫《陋室銘》有「談笑有鴻儒、往來無白丁」一句，那麼，「白丁」是甚麼意思？|小孩|平民|和尚|2
+小明作文的速度是每小時200字，現在是上午八點正，小明要從零開始完成一篇2000字的文章，那麼他最早幾點可以完成？|下午四點|下午六點|下午八點|2
+位處美國紐約的自由女神像 ，於1886年落成，是法國人民對美國人民的禮物。女神右手高舉火炬，左手捧著寫有美國獨立宣言簽署日期的書冊，那麼，腳下踩着甚麼？|權杖|鎖鏈|柴火|2
+富勒烯、金剛石、石墨，都是由哪種元素組成？|碳|磷|硫|1
+18世紀法國畫家法蘭索瓦·布雪，作品種類廣泛，數量驚人，風格精緻、細膩、優雅與浮華。那麼，布雪是哪種藝術風格的代表人物呢？|洛可可|現代主義|印象派|1
+網球運動中歷史最悠久的公開賽，溫布頓網球公開賽是在哪個國家舉行的？|美國|法國|英國|3
+空中樓閣、不切實際的幻想，可以用英文熟語「castles in the air」及「○○ in the sky」表達，○○是甚麼呢？|Milk|Scone|Pie|3
+「大塊」見於〈莊子〉：「大塊載我以形，勞我以生，佚我以老，息我以死。」李白〈春夜宴從弟桃花園序〉詩云：「陽春召我以煙景，大塊假我以文章。」那麼，「大塊」是甚麼意思？|白雲|天地|皇帝|2
+正四面體有4個頂點，4個面，那麼，有幾多條稜（邊）？|4|6|8|2
+香港終審法院大樓外有正義女神泰美斯（Themis）雕像。女神蒙住雙眼，象徵法律面前人人平等，右手握天秤，代表公正，那麼，左手拿着甚麼呢？|劍，代表權力|權杖，代表權力|王冠，代表權力|1
+鯨魚死後，屍體落入深海，會為各種細小的生物提供食物，骨架釋放硫化氫提供給生產者化能合成，厭氧生物分解鯨骨、脂類，過程可以持續數年，形成複雜的生態系統。這個現象稱為甚麼？|海洋雪|綠洲|鯨落|3
+「朋友再見，匆匆數載，相處猶像昨天。」《友誼萬歲》，又稱《驪歌》，原名Auld Lang Syne，是來自哪個地區的民謠？|夏威夷|蘇格蘭|西班牙|2
+除了黑朱古力、牛奶朱古力及白朱古力以外，2017年由百樂嘉利寶推出，朱古力的新品種是甚麼？|紅寶石朱古力|珍珠朱古力|玻璃朱古力|1
+John's ideas were totally off the wall. 當中，「off the wall」這個片語是甚麼意思？|荒謬絕倫|靈光一閃|腳踏實地|1
+「鯉素」，即鯉魚的「鯉」字，加元素的「素」字，指的是甚麼？|魚膾|白雲|書信|3
+地球的水可大概分成鹹水和淡水，其中，鹹水佔約百份之97.5。那麼，淡水佔百分之幾？|25|5|2.5|3
+1455年－1485年間，英國發生內戰，即玫瑰戰爭。玫瑰戰爭是英王愛德華三世的兩支後裔間展開的王位戰爭，即是蘭開斯特王朝（House of Lancaster）和哪一個王朝的戰爭？|約克王朝（House of York）|金雀花王朝（House of Plantagenet）|都鐸王朝（House of Tudor）|1
+東南信風將表面被太陽曬熱的海水吹向太平洋西部，令西部海水溫度增高，東部底層較冷的海水上翻，導致東太平洋海水變冷。 這個現象稱為甚麼？|拉尼娜現象（反聖嬰現象）|厄爾尼諾現象（聖嬰現象）|北大西洋暖流|1
+中華民國國寶毛公鼎，青銅鑄造，高約半米，兩耳三足，腹內刻有500字金文冊命書，字數為舉世銘文青銅器中最多。那麼，毛公鼎是在哪個朝代鑄造的呢？|西周|秦|北宋|1
+有雪的聖誕節叫「白色聖誕」，那麼，沒有雪的聖誕節叫甚麼聖誕？|紅色聖誕|綠色聖誕|棕色聖誕|2
+</script>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const POINTS = 10;
+const STAGE_LENGTHS = [50, 50, 99];
+const STAGE_THRESHOLDS = [10, 10, 20];
+const TOTAL_THRESHOLD = 50;
+const TOTAL = STAGE_LENGTHS.reduce((sum, length) => sum + length, 0);
+const LETTERS = "ABC";
+
+const bonuses = [
+  "《莊子》「吾生也有涯，而知也無涯。以有涯隨無涯，殆已。」你同意嗎？",
+  "子曰：「學而時習之，不亦說乎？」你同意嗎？",
+  "《論語．為政》子曰：「溫故而知新，可以為師矣。」你同意嗎？"
+].map(text => ({
+  text,
+  options: ["同意", "不同意", "不知道"],
+  bonus: true
+}));
+
+let rounds, stage, index, answered, correctCounts, selections;
+
+function buildRounds() {
+  const questions = $("bank").textContent.split(/\r?\n/)
+    .filter(line => line.trim())
+    .map((line, i) => {
+      const cells = line.split("|").map(cell => cell.trim());
+      const [text, a, b, c, key] = cells;
+      if (cells.length !== 5 || !text || !a || !b || !c || !/^[123]$/.test(key)) {
+        throw new Error(`題庫第 ${i + 1} 題格式有誤。`);
+      }
+      return { text, options: [a, b, c], correct: Number(key) - 1 };
+    });
+
+  const expected = TOTAL - bonuses.length;
+  if (questions.length !== expected) {
+    throw new Error(`題庫應有 ${expected} 道普通題，目前有 ${questions.length} 道。`);
+  }
+
+  let offset = 0;
+  return STAGE_LENGTHS.map((length, i) => {
+    const end = offset + length - 1;
+    const round = [...questions.slice(offset, end), bonuses[i]];
+    offset = end;
+    return round;
+  });
+}
+
+function show(panel, focusId) {
+  for (const id of ["welcome", "game", "summary"]) $(id).hidden = id !== panel;
+  $(focusId).focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  stage = index = answered = 0;
+  correctCounts = rounds.map(() => 0);
+  selections = rounds.map(() => []);
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const currentStage = stage;
+  const currentIndex = index;
+  const round = rounds[stage];
+  const item = round[index];
+
+  $("stage").textContent = `第 ${stage + 1} 階段／共 ${rounds.length} 階段`;
+  $("position").textContent = `本階段第 ${index + 1}／${round.length} 題`;
+  $("question").textContent = item.text;
+  $("bonus").hidden = !item.bonus;
+  $("progress").value = answered;
+  $("choices").replaceChildren();
+
+  item.options.forEach((option, i) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice";
+    button.textContent = `${LETTERS[i]}．${option}`;
+    button.addEventListener("click", () => choose(currentStage, currentIndex, i));
+    $("choices").append(button);
+  });
+
+  show("game", "question");
+}
+
+function choose(questionStage, questionIndex, selected) {
+  if ($("game").hidden || questionStage !== stage || questionIndex !== index) return;
+  if (selections[stage][index] !== undefined) return;
+
+  const item = rounds[stage][index];
+  const right = Boolean(item.bonus || selected === item.correct);
+  selections[stage][index] = { selected, right };
+  if (right) correctCounts[stage]++;
+  answered++;
+  index++;
+
+  if (index === rounds[stage].length) renderSummary();
+  else renderQuestion();
+}
+
+function showResultImage(id, number, correctCount, threshold) {
+  const img = $(id);
+  const happy = correctCount > threshold;
+  img.alt = happy ? "開心表情" : "難過表情";
+  img.hidden = false;
+  img.src = `./${happy ? "happy" : "sad"}${number}.png`;
+}
+
+function formatScore(correctCount, questionCount) {
+  return `${correctCount * POINTS} ／ ${questionCount * POINTS} 分`;
+}
+
+function renderSummary() {
+  const finished = stage === rounds.length - 1;
+  const round = rounds[stage];
+
+  $("summary-title").textContent = finished
+    ? "第三階段完成！比賽結束"
+    : `第 ${stage + 1} 階段完成！`;
+
+  $("result").textContent = `本階段成績：${formatScore(correctCounts[stage], round.length)}`;
+  showResultImage("stage-image", stage + 1, correctCounts[stage], STAGE_THRESHOLDS[stage]);
+
+  $("total-result").hidden = !finished;
+  $("breakdown").hidden = !finished;
+  $("breakdown").replaceChildren();
+
+  if (finished) {
+    const overallCorrect = correctCounts.reduce((sum, count) => sum + count, 0);
+    $("total-result").textContent = `總成績：${formatScore(overallCorrect, TOTAL)}`;
+    showResultImage("total-image", 4, overallCorrect, TOTAL_THRESHOLD);
+
+    rounds.forEach((questions, i) => {
+      const li = document.createElement("li");
+      li.textContent = `第 ${i + 1} 階段：${formatScore(correctCounts[i], questions.length)}`;
+      $("breakdown").append(li);
+    });
+  } else {
+    $("total-result").textContent = "";
+    $("total-image").hidden = true;
+    $("total-image").removeAttribute("src");
+  }
+
+  const review = document.createDocumentFragment();
+  round.forEach((item, i) => {
+    const { selected, right } = selections[stage][i];
+    const li = document.createElement("li");
+    const question = document.createElement("strong");
+    const choice = document.createElement("div");
+    const answer = document.createElement("div");
+    const verdict = document.createElement("span");
+
+    question.textContent = item.text;
+    choice.textContent = `你的選擇：${LETTERS[selected]}．${item.options[selected]}`;
+    answer.textContent = item.bonus
+      ? `正確答案：${item.options.join("、")}（全部選項均正確）`
+      : `正確答案：${LETTERS[item.correct]}．${item.options[item.correct]}`;
+    verdict.textContent = right ? "正確。" : "錯誤。";
+    verdict.className = `verdict ${right ? "correct" : "wrong"}`;
+
+    li.append(question, choice, answer, verdict);
+    review.append(li);
+  });
+
+  $("review").replaceChildren(review);
+  $("continue").hidden = finished;
+  $("replay").hidden = !finished;
+  show("summary", "summary-title");
+}
+
+// If a local image is missing, keep the score and review visible.
+for (const id of ["stage-image", "total-image"]) {
+  $(id).addEventListener("error", () => { $(id).hidden = true; });
+}
+
+try {
+  rounds = buildRounds();
+  $("start").addEventListener("click", start);
+  $("replay").addEventListener("click", start);
+  $("continue").addEventListener("click", () => {
+    if ($("summary").hidden || stage >= rounds.length - 1) return;
+    stage++;
+    index = 0;
+    renderQuestion();
+  });
+} catch (error) {
+  $("intro").textContent = error.message;
+  $("intro").setAttribute("role", "alert");
+  $("start").disabled = true;
+}
+</script>
+</body>
+</html>
