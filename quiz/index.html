@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="zh-Hant-HK">
 <head>
@@ -8,9 +7,13 @@
 <style>
   :root {
     color-scheme: light;
-    --yellow: #F2E13E; --slate: #5D6B87; --sand: #EDE7A7;
-    --mint: #8DC6C2; --ivory: #F3F3E8; --lemon: #F2E676;
-    --teal: #6C8D91; --sage: #A7BA95; --blue: #6AAABC;
+    --yellow: #F2E13E;
+    --slate: #5D6B87;
+    --mint: #8DC6C2;
+    --ivory: #F3F3E8;
+    --lemon: #F2E676;
+    --teal: #6C8D91;
+    --sage: #A7BA95;
     --ink: #202938;
     font-family: system-ui, "PingFang HK", "Microsoft JhengHei", sans-serif;
     color: var(--ink);
@@ -18,81 +21,156 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--mint); }
-  main { width: min(760px, calc(100% - 2rem)); margin-inline: auto; padding-block: clamp(1rem, 5vw, 3rem); }
-  header, .card { padding: clamp(1rem, 4vw, 2rem); border-radius: 1.25rem; }
-  header { margin-bottom: 1rem; background: var(--slate); color: var(--ivory); }
-  .card { background: var(--ivory); border: 1px solid var(--teal); }
+  body { margin: 0; min-height: 100vh; }
+  main {
+    width: min(760px, calc(100% - 2rem));
+    margin-inline: auto;
+    padding-block: clamp(1rem, 5vw, 3rem);
+  }
+  .card {
+    padding: clamp(1rem, 4vw, 2rem);
+    border: 1px solid var(--teal);
+    border-radius: 1.25rem;
+    background: var(--ivory);
+  }
   h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.4rem); }
   h2 { font-size: clamp(1.25rem, 4vw, 1.8rem); line-height: 1.55; }
   p, li { line-height: 1.65; }
-  #intro { margin-top: 0; }
+  .center { text-align: center; }
+  .intro-image { width: 15%; height: auto; margin-top: 1rem; }
   #position { color: var(--slate); }
   progress { display: block; width: 100%; height: .75rem; accent-color: var(--teal); }
   button {
-    min-height: 44px; padding: .7rem 1rem; border: 1px solid var(--slate);
-    border-radius: .65rem; color: var(--ink); font: inherit; font-weight: 700;
-    cursor: pointer; touch-action: manipulation;
+    min-height: 44px;
+    padding: .7rem 1rem;
+    border: 1px solid var(--slate);
+    border-radius: .65rem;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
   }
+  button:disabled { opacity: .6; cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--slate); outline-offset: 4px; }
   .primary { background: var(--yellow); }
-  .primary:hover { background: var(--lemon); }
   .secondary { background: var(--sage); }
-  .secondary:hover, .choice:hover { background: var(--lemon); }
-  .choice { display: block; width: 100%; margin-top: .65rem; text-align: left; background: var(--ivory); }
-  .tag { display: inline-block; padding: .3rem .8rem; border-radius: 999px; background: var(--lemon); font-weight: 800; }
-  #result, #total-result { font-size: clamp(1.25rem, 4vw, 2rem); font-weight: 800; }
+  button:not(:disabled):hover { background: var(--lemon); }
+  .choice {
+    display: block;
+    width: 100%;
+    margin-top: .65rem;
+    text-align: left;
+    background: var(--ivory);
+  }
+  .tag {
+    display: inline-block;
+    padding: .3rem .8rem;
+    border-radius: 999px;
+    background: var(--lemon);
+    font-weight: 800;
+  }
+  .score { font-size: clamp(1.25rem, 4vw, 2rem); font-weight: 800; }
   .result-image {
     display: block;
-    width: auto;
-    height: auto;
     max-width: min(100%, 320px);
     max-height: 280px;
+    width: auto;
+    height: auto;
     margin: .5rem auto 1.25rem;
     object-fit: contain;
   }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    margin-block: 1rem;
+  }
   #review { padding-inline-start: 1.8rem; }
-  #review li { margin-bottom: .8rem; padding: .75rem; border: 1px solid var(--teal); border-radius: .65rem; overflow-wrap: anywhere; }
-  .verdict { display: inline-block; margin-top: .35rem; padding: .1rem .55rem; border-radius: .4rem; font-weight: 800; }
+  #review li {
+    margin-bottom: .8rem;
+    padding: .75rem;
+    border: 1px solid var(--teal);
+    border-radius: .65rem;
+    overflow-wrap: anywhere;
+  }
+  .verdict {
+    display: inline-block;
+    margin-top: .35rem;
+    padding: .1rem .55rem;
+    border-radius: .4rem;
+    font-weight: 800;
+  }
   .correct { background: var(--lemon); }
   .wrong { background: var(--mint); }
+  #bank-error { color: #8b2222; font-weight: 700; }
 </style>
 </head>
 <body>
 <main>
-
-  <section id="welcome" class="card">
-    <p id="intro"><center><h1>常識問答比賽</h1><br><img src="intro.png" width="15%"></center><br>全場共 199 題：第一階段 50 題、第二階段 50 題、第三階段 99 題。</p>
-    <center><button id="start" class="primary" type="button"><h2>開始</h2></button></center>
+  <section id="welcome" class="card" aria-labelledby="welcome-title">
+    <div class="center">
+      <h1 id="welcome-title" tabindex="-1">常識問答比賽</h1>
+      <img class="intro-image" src="./intro.png" alt="">
+    </div>
+    <p>全場共 250 題，分為五個階段。每個階段共 50 題。</p>
+    <p id="bank-error" role="alert" hidden></p>
+    <div class="actions">
+      <button id="start" class="primary" type="button"><h1>開始</h1></button>
+    </div>
     <noscript><p>請啟用 JavaScript 以開始遊戲。</p></noscript>
   </section>
 
-  <section id="game" class="card" hidden>
+  <section id="game" class="card" aria-labelledby="question" hidden>
     <strong id="stage"></strong>
     <p id="position"></p>
-    <progress id="progress" value="0" max="199" aria-label="全場作答進度"></progress>
+    <progress id="progress" value="0" max="250" aria-label="全場作答進度"></progress>
     <p id="bonus" class="tag" hidden>最後一題</p>
     <h2 id="question" tabindex="-1"></h2>
     <div id="choices" role="group" aria-labelledby="question"></div>
   </section>
 
-  <section id="summary" class="card" hidden>
+  <section id="summary" class="card" aria-labelledby="summary-title" hidden>
     <h2 id="summary-title" tabindex="-1"></h2>
-    <p id="result"></p>
+    <p id="stage-result" class="score"></p>
     <img id="stage-image" class="result-image" alt="" hidden>
-    <p id="total-result" hidden></p>
-    <img id="total-image" class="result-image" alt="" hidden>
-    <ul id="breakdown" hidden></ul>
-    <center><button id="continue" class="primary" type="button"><h2>下一階段</h2></button></center>
-     <center><button id="replay" class="secondary" type="button" hidden><h2>再玩一次</h2></button></center>
+    <div class="actions">
+      <button id="next-stage" class="primary" type="button"><h1>下一階段</h1></button>
+      <button id="view-total" class="primary" type="button" hidden><h1>查看總成績</h1></button>
+    </div>
     <h3>本階段答案回顧</h3>
     <ol id="review"></ol>
   </section>
+
+  <section id="total" class="card" aria-labelledby="total-title" hidden>
+    <h2 id="total-title" tabindex="-1">總成績</h2>
+    <p id="total-result" class="score"></p>
+    <img id="total-image" class="result-image" alt="" hidden>
+    <div id="total-breakdown" hidden>
+      <h3>各階段成績</h3>
+      <ol id="breakdown"></ol>
+    </div>
+    <div class="actions">
+      <button id="back-to-stage" class="secondary" type="button" hidden>返回第五階段成績</button>
+      <button id="replay" class="primary" type="button">再玩一次</button>
+    </div>
+  </section>
 </main>
 
-<!-- 每行：題目|選項 A|選項 B|選項 C|正確答案（1、2 或 3） -->
-<script id="bank" type="text/plain">
-戴在手腕的首飾（手鍊）英文是 bracelet，那麼戴在腳腕的首飾（腳鍊）英文是甚麼？|Footlet|Legglet|Anklet|3
+<!--
+  每階段貼上 49 道常識題，格式如下：
+  題目|選項 A|選項 B|選項 C|正確答案（1、2 或 3）
+
+  例子（不要把這個例子或格式說明貼進題庫）：
+  腳鍊的英文是甚麼？|Footlet|Legglet|Anklet|3
+
+  空白行會被忽略。不要加入題號標題或最後一題，也不要在題目或選項內使用 |。
+-->
+
+<!-- 第一階段：在下面兩個 script 標籤之間貼上 49 題 -->
+<script id="bank-1" type="text/plain">
+戴在手腕的首飾（手鍊）英文是 bracelet ，那麼戴在腳腕的首飾（腳鍊）英文是甚麼？|Footlet|Legglet|Anklet|3
 三個口字合成一個中文字是「品格」的「品」字，讀作「ban2（稟）」，那麼，三個牛字合成的字「犇」怎樣讀呢？|ban1 （奔）|ban2 （稟）|ban3 （鬢）|1
 由1開始至10的所有自然數相加的和是多少？|50|55|59|2
 中華人民共和國的國旗是「五星紅旗」，那麼越南的國旗是甚麼旗呢？|水星紅星|金星紅旗|火星紅旗|2
@@ -141,6 +219,10 @@
 八爪魚有八條腕（觸腕），那麼，有幾多個心臟呢？|1|2|3|3
 在歐洲，14-17世紀間，文藝復興引發了巨大變革，尤以藝術成就聞名於世，那麼，文藝復興畫壇三傑指的是達文西、米開朗基羅和誰？|維梅爾|拉斐爾|畢加索|2
 藍山咖啡產量稀少，價格昂貴，那麼「藍山」是在哪一個國家呢？|牙買加|埃塞俄比亞|古巴|1
+</script>
+
+<!-- 第二階段：在下面兩個 script 標籤之間貼上 49 題 -->
+<script id="bank-2" type="text/plain">
 牛角包（croissant）是一種使用大量牛油烘烤、有酥皮和奶香味的麵包。那麼牛角包的原文croissant解作甚麼呢？|牛角|弓|新月|3
 成語「東床快婿」和「坦腹東床」是來自東晉時期哪一位書法家的故事呢？|王羲之|懷素|唐伯虎|1
 心算題，17的平方是多少？|1700|324|289|3
@@ -190,6 +272,10 @@
 別名太白、啟明、或長庚，太陽系的八大行星中，第二近太陽的行星是甚麼？|水星|火星|金星|3
 長笛是木管樂器，小號是銅管樂器，那麼，色士風是哪一種樂器呢？|木管樂器|銅管樂器|敲擊樂器|1
 一般而言，所謂「北風」是指甚麼呢？|北方吹來的風|吹向北方的風|橫過北方的風|1
+</script>
+
+<!-- 第三階段：在下面兩個 script 標籤之間貼上 49 題 -->
+<script id="bank-3" type="text/plain">
 Phobia是恐懼症，Acrophobia是畏高症，Agoraphobia是廣場恐懼症。那麼，Aurophobia 是指對甚麼的恐懼症呢？|極光|黃金|獨處|2
 「鹹」字的部首是「鹵」，那麼，「甜」字的部首是甚麼？|舌|甘|口|2
 光速約為每秒3 × 10^8 米，太陽和地球的距離約為1.5 × 10^11米，那麼光從太陽抵達地球約需要幾分鐘？|8|88|880|1
@@ -211,7 +297,7 @@ Phobia是恐懼症，Acrophobia是畏高症，Agoraphobia是廣場恐懼症。�
 一般而言，人類體內，流經下列哪一條血管的血液含氧量最高？|肺靜脈|肝門靜脈|上腔靜脈|1
 俄羅斯作曲家柴可夫斯基所作的三大芭蕾舞劇，是《天鵝湖》、《睡美人》和甚麼呢？|卡門|吉賽爾|胡桃夾子|3
 動畫《百變小櫻Magic咭》之中，小櫻姓木之本，知世姓大道寺，那麼，小狼姓甚麼？|原|林|李|3
-日文名「イチョウ（いちょう、icyou）」、果實名叫「ギンナン（ぎんなん、Ginnan」，英文名「Ginkgo」的落葉喬木是甚麼？|銀杏|松樹|樟樹|1
+日文名「イチョウ（いちょう、icyou）」、種子名叫「ギンナン（ぎんなん、Ginnan」，英文名「Ginkgo」的落葉喬木是甚麼？|銀杏|松樹|樟樹|1
 成語「東施效顰」指盲目模仿他人，結果適得其反。那麼，當中的「顰」字是甚麼意思呢？|西施的名字|失敗|皺眉頭|3
 羅馬數字CVII，即是阿拉伯數字多少？|57|107|152|2
 端午節是每年農曆五月初五，傳說食糭、扒龍舟是為紀念戰國時期一位投江自盡的楚國詩人，那麼這個詩人是誰？|屈原|孟子|廉頗|1
@@ -239,12 +325,16 @@ Phobia是恐懼症，Acrophobia是畏高症，Agoraphobia是廣場恐懼症。�
 如果買到未熟的香蕉，可以用以下哪一種方法去催熟香蕉呢？|放入膠袋包住|曬太陽|放入冰箱（冰格）|1
 "Sixteen Going on Seventeen"、"My Favorite Things"、"Do-Re-Mi"等歌曲，是出自哪一齣音樂劇、電影的呢？|《仙樂飄飄處處聞》（The Sound of Music）|《夢斷城西》（West Side Story）|《芝加哥》（Chicago）|1
 芸亭（うんてい）是日本奈良時代末年，公卿石上宅嗣於平城京（現奈良縣奈良市）開設的設施。那麼，芸亭是日本最早的甚麼公開設施呢？|植物園|天文台|圖書館|3
+</script>
+
+<!-- 第四階段：在下面兩個 script 標籤之間貼上 49 題 -->
+<script id="bank-4" type="text/plain">
 八月的英文August 來源於古羅馬的哪一位君主？|儒略·凱撒（凱撒大帝）|屋大維（奧古斯都）|馬克·安東尼|2
 成語「金玉其外，敗絮其中」指外表美好而內裡腐敗。出自明代劉基一篇文章，文中寫有人賣物，貨物外表看起來像金玉般華美，打開來內裡卻像爛棉絮。那麼，文中的貨物到底是甚麼？|書籍|棉襖|柑|3
 今天星期四，是平安夜。那麼，來年元日（一月一日）會是星期幾？|一|三|五|3
 世界遺產吳哥窟，建築宏偉浮雕細緻，是高棉帝國文化的代表。那麼，吳哥窟位於哪個國家？|印度|印尼|柬埔寨|3
 日蝕（日食）是當月球遮擋太陽光時，在地球上部分地區見到的天文現象。當中，日、月、地球連成一線，但月球無法完全遮掩太陽圓盤。太陽未被遮掩的部分呈環形，中間則是月球的陰影。這種情況的名稱是甚麼？|望月|全蝕帶|日環蝕|3
-第86屆奧斯卡金像獎最佳動畫片獎得主，主題曲〈Let It Go〉同時贏得最佳原創歌曲獎，2013年上畫的迪士尼動畫電影是甚麼？|《魔雪奇緣》（Frozen）|《哈爾移動城堡》（ハウルの動く城）|《玩轉腦朋友》（Inside Out）|1
+第86屆奧斯卡金像獎最佳動畫片獎得主，主題曲《Let It Go》同時贏得最佳原創歌曲獎，2013年上畫的迪士尼動畫電影是甚麼？|《魔雪奇緣》（Frozen）|《哈爾移動城堡》（ハウルの動く城）|《玩轉腦朋友》（Inside Out）|1
 傳說耶穌降生時，東方三博士按伯利恆之星指引，到伯利恆朝拜耶穌基督。他們帶的禮物是黃金、乳香和甚麼呢？|麝香|沒藥|無花果|2
 Paella，俗稱西班牙海鮮飯，源於西班牙華倫西亞，材料有米、橄欖油和番紅花，再配以各種海鮮或肉。那麼，在華倫西亞語之中，Paella解作甚麼？|美味|鍋（煲）|燉煮|2
 「不惑之年」指的四十歲、「而立之年」指的是三十歲，那麼，「志學之年」指的是幾多歲？|二十歲|十五歲|十歲|2
@@ -275,14 +365,14 @@ ABCDE為連續的自然數，A最小，E最大 。A+B+C+D+E=100，E是多少？|
 18世紀法國畫家法蘭索瓦·布雪，作品種類廣泛，數量驚人，風格精緻、細膩、優雅與浮華。那麼，布雪是哪種藝術風格的代表人物呢？|洛可可|現代主義|印象派|1
 網球運動中歷史最悠久的公開賽，溫布頓網球公開賽是在哪個國家舉行的？|美國|法國|英國|3
 空中樓閣、不切實際的幻想，可以用英文熟語「castles in the air」及「○○ in the sky」表達，○○是甚麼呢？|Milk|Scone|Pie|3
-「大塊」見於〈莊子〉：「大塊載我以形，勞我以生，佚我以老，息我以死。」李白〈春夜宴從弟桃花園序〉詩云：「陽春召我以煙景，大塊假我以文章。」那麼，「大塊」是甚麼意思？|白雲|天地|皇帝|2
+「大塊」見於《莊子》：「大塊載我以形，勞我以生，佚我以老，息我以死。」李白《春夜宴從弟桃花園序》詩云：「陽春召我以煙景，大塊假我以文章。」那麼，「大塊」是甚麼意思？|白雲|天地|皇帝|2
 正四面體有4個頂點，4個面，那麼，有幾多條稜（邊）？|4|6|8|2
 香港終審法院大樓外有正義女神泰美斯（Themis）雕像。女神蒙住雙眼，象徵法律面前人人平等，右手握天秤，代表公正，那麼，左手拿着甚麼呢？|劍，代表權力|權杖，代表權力|王冠，代表權力|1
 鯨魚死後，屍體落入深海，會為各種細小的生物提供食物，骨架釋放硫化氫提供給生產者化能合成，厭氧生物分解鯨骨、脂類，過程可以持續數年，形成複雜的生態系統。這個現象稱為甚麼？|海洋雪|綠洲|鯨落|3
 「朋友再見，匆匆數載，相處猶像昨天。」《友誼萬歲》，又稱《驪歌》，原名Auld Lang Syne，是來自哪個地區的民謠？|夏威夷|蘇格蘭|西班牙|2
 除了黑朱古力、牛奶朱古力及白朱古力以外，2017年由百樂嘉利寶推出，朱古力的新品種是甚麼？|紅寶石朱古力|珍珠朱古力|玻璃朱古力|1
 John's ideas were totally off the wall. 當中，「off the wall」這個片語是甚麼意思？|荒謬絕倫|靈光一閃|腳踏實地|1
-「鯉素」，即鯉魚的「鯉」字，加元素的「素」字，指的是甚麼？|魚膾|白雲|書信|3
+「鯉素」，即鯉魚的「鯉」字，加元素的「素」字，指的是甚麼？|魚膾|雲|書信|3
 地球的水可大概分成鹹水和淡水，其中，鹹水佔約百份之97.5。那麼，淡水佔百分之幾？|25|5|2.5|3
 1455年－1485年間，英國發生內戰，即玫瑰戰爭。玫瑰戰爭是英王愛德華三世的兩支後裔間展開的王位戰爭，即是蘭開斯特王朝（House of Lancaster）和哪一個王朝的戰爭？|約克王朝（House of York）|金雀花王朝（House of Plantagenet）|都鐸王朝（House of Tudor）|1
 東南信風將表面被太陽曬熱的海水吹向太平洋西部，令西部海水溫度增高，東部底層較冷的海水上翻，導致東太平洋海水變冷。 這個現象稱為甚麼？|拉尼娜現象（反聖嬰現象）|厄爾尼諾現象（聖嬰現象）|北大西洋暖流|1
@@ -290,155 +380,208 @@ John's ideas were totally off the wall. 當中，「off the wall」這個片語�
 有雪的聖誕節叫「白色聖誕」，那麼，沒有雪的聖誕節叫甚麼聖誕？|紅色聖誕|綠色聖誕|棕色聖誕|2
 </script>
 
+<!-- 第五階段：在下面兩個 script 標籤之間貼上 49 題 -->
+<script id="bank-5" type="text/plain">
+紅鯡魚 (Red herring)來自英國菜中常見的用滷水醃製或深度熏制的鹹魚，魚肉呈現鮮艷紅色且氣味濃厚。在文學創作中，紅鯡魚通常代表甚麼？|誤導讀者思路的誘餌，讓讀者在看到結局之前，誤以為某人或某事件為兇手或破案關鍵。|專注於犯罪現場的物證搜集，破解物理詭計以推論出犯罪手法，並以此找出犯人。|偵探身旁的忠心朋友，思維應該對讀者坦白；其智商最好稍稍低於一般讀者。|1
+子規、杜宇、不如歸，都是哪一種鳥的別稱？|杜鵑|天鵝|雁|1
+從海平面每上升一千米，氣溫就下降約攝氏六度。峰珠穆朗瑪峰高約8800多米，當海平面氣溫攝氏20度，在峰頂約幾多度？|攝氏38度|攝氏負11度|攝氏負33度|3
+以下哪一句口號最切合中國春秋時期齊桓公的策略「尊王攘夷」？|尊周室，攘夷狄，禁篡弒，抑兼併|清君側、靖國難|驅除韃虜，恢復中華，建立民國，平均地權|1
+香港天文台的天氣術語中，以下哪一個總的來說，有陽光的時間最短？|短暫時間有陽光|部分時間有陽光|陽光充沛|1
+《月亮和六便士》 是毛姆的小說，描寫一個中年英國股票經紀人突然扔下妻兒去追尋成爲藝術家的夢想。有一說是小說取材於那位畫家？|文森·梵谷（Vincent Willem van Gogh）|保羅·高更（Eugène Henri Paul Gauguin）|林布蘭（Rembrandt Harmenszoon van Rijn）|2
+愛爾蘭宗教與文化節日聖博德節（St.Patrick's Day）是在每年的幾月幾日？|3月17日|6月17日|9月17日|1
+Cafuné 是個葡萄牙文名詞，是家人、愛人之間的一種親密舉動，具體是怎樣的行為呢？|輕撫、用手指輕輕穿過對方的頭髮|用臉去蹭對方的手|輕撫或輕捏對方的下巴|1
+讞，即言字部加貢獻的獻，意思是甚麼？|誹謗、詆毀|定罪、判決|責問、譴責|2
+在28隻麻雀番子之中，只抽一次，抽中風牌的概率約為多少？|44%|57%|100%|2
+英文中常以檸檬譬喻車況不佳的二手車，那麼甚麼水果多用以譬喻優良的二手車呢？|橙（orange）|桃（peach）|蕉（banana）|2
+俗稱「擁抱荷爾蒙」，親密接觸、依偎或擁抱會促使釋放哪一種物質，有助降低壓力荷爾蒙（皮質醇）、增加信任感與安全感？|多巴胺（Dopamine）|催產素（Oxytocin）|血清素（Serotonin）|2
+天下三大行書是指中國書法史上最負盛名的三件行書代表作：東晉王羲之的《蘭亭序》、唐代顏真卿的《祭姪文稿》，以及甚麼？|北宋蘇軾《寒食帖》|唐代歐陽詢《九成宮醴泉銘》|唐代懷素《自敘帖》|1
+二十四節氣中，立秋之後，白露之前的節氣是甚麼？|處暑|驚蟄|寒露|1
+法語arc-en-ciel，直譯為天上的弧形，指的是甚麼？|山稜|彩虹|月亮|2
+《木蘭辭》有「當窗理雲鬢，對鏡帖花黃」一句，「花黃」指的是甚麼？|面部妝飾|菊花|文房四寶|1
+黃金比是數學常數，一般以希臘字母φ（phi）表示，側重於從數學去探討美的比例，那麼，黃金比約為多少呢？|1.618:1|16:9|22:7|1
+2026年有研究發現以下哪個現象可能令生育率下跌速度加快？|龍年效應|智慧型手機普及|早婚文化|2
+執行太空任務太陽神11號期間，第一位踏足月球的地球人是誰？|約翰·費茲傑羅·甘迺迪（John Fitzgerald Kennedy）|法蘭西斯科·佛朗哥·巴阿蒙德（Francisco Franco Bahamonde）|尼爾·奧爾登·岩士唐（杭思朗，Neil Alden Armstrong）|3
+第一屆十大中文金曲頒獎禮（1978年）中，總排名第二是鄧麗君《小村之戀》，第三名是薰妮《每當變幻時》，第一名是甚麼？|鄭少秋《倚天屠龍記》|羅文《小李飛刀》|關正傑、關菊英《倆忘煙水裡》|2
+十二生肖與十二地支配對。同一地支的年份對應同一生肖，例如「申」對「猴」，那麼「亥」對應甚麼生肖？|雞|狗|豬|3
+巨爵座是南天小星座，拉丁語原名「Crater」源自希臘語「krater」，指的是甚麼？|大型雙耳調酒器|火山口|七弦琴|1
+「鱟」指的是馬蹄蟹，那麼，這個字的讀音是甚麼？|hau6（後）|ngai6（藝）|wong4（王）|1
+假設地球和月球都是球體。地球的半徑和月球的半徑之比約為 3.67:1。假如月球的半徑增加1公里，周長會增加6.28公里。那麼，假如地球的半徑增加1公里，周長會增加多少？|1.71公里|6.28公里|23.0公里|2
+端硯是中國四大名硯之一，詞源於古稱「端州」。端州即約為今日何地？|廣東省肇慶市|安徽省黃山市|河南省洛陽市|1
+在香港，令能見度少於一公里的水氣凝結物稱為霧，令能見度介於於一千至五千米之間的稱為甚麼？|薄霧|霰|露|1
+「誰輕輕叫喚我 喚醒心中愛火 幸運只因有著你 不再流浪與蹉跎」出自郭富城 《愛的呼喚》，這首歌是甚麼服務的廣告歌？|紙包檸檬茶|超級市場|流動電訊服務|3
+希臘神話中，月桂代表著「阿波羅的榮耀」。桂冠是月桂編織的花環，戴在勝利者的頭上。那麼，希臘神話中月桂的故事是怎樣的呢？|阿波羅在池水中看見了自己俊美的臉，愛上了自己，無法從池塘邊離開，終於憔悴而死，化成月桂。|阿波羅愛上了達芙妮，並試圖求歡；達芙妮不願，變成了月桂樹。阿波羅便用月桂編織花環聊以慰藉。|寧芙克莉緹愛上了太陽神阿波羅，但太陽神並不喜歡她。克莉緹每天坐在草原上昂首張望太陽神經過，最後變成了一朵月桂。|2
+皮諾Pinot 是釀酒葡萄家族的統稱，名稱源自法文的Pinot，是因為果串緊密的模樣像甚麼呢？|松果|麥穗|牡丹花|1
+《康熙字典》中筆劃最多的部首是甚麼？|龠|霝|龜|1
+天秤左邊有10克的水銀，在右邊放上5根各重2克的羽毛後，天秤會呈現甚麼狀態？|左高右低|左低右高|左右平衡|3
+克基拉島（Kerkyra），又稱科孚島（Corfu），夏季溫暖、冬季溫和，橄欖樹與翠綠山丘密集，海岸線融合峭壁海灣與沙灘。英女王伊莉莎白二世的丈夫菲利普親王在此出生。那麼，克基拉島位於哪個國家？|英國|德國|希臘|3
+哺乳類（mammalians）是脊椎動物亞門四足總綱哺乳綱所有動物的統稱，哺乳動物之中物種數最多的是哪一目呢？|翼手目|齧齒目|靈長目|2
+蔣志光、韋綺姍的名曲《相逢何必曾相識 》中，「同是天涯淪落人，相逢何必曾相識」是出自哪一首詩？|白居易《琵琶行》|杜甫《兵車行》|白居易《長恨歌》|1
+磅蛋糕（Pound Cake）是一種經典蛋糕，口感紮實、奶香濃郁。那麼磅蛋糕為甚麼會叫做「磅」蛋糕呢？|因為配方裡麵粉、油脂、糖、雞蛋的份量都是劃一為一磅。|因為磅是度量物體重量的工具，例如體重計，食完磅蛋糕會肥到想用體重計磅重。|因為磅（pound）即英鎊，磅蛋糕材料廉價，一英鎊即可買到一個磅蛋糕。|1
+地震的英文是earthquake，那麼地震學的英文是甚麼？|geoguessr|kinematics|seismology|3
+意思是「國土完整、完全堅固」，以下哪個是正確的成語？|白鷺無缺|金甌無缺|蒼天無缺|2
+天橋全長10公里，起點終點各有一個醫療站，中間每隔1公里都有醫療站，合共有多少個醫療站？|9|10|11|3
+紅十字國際委員會的總部、世界衛生組織的總部、世界貿易組織總部都位於哪個城市？|瑞士蘇黎世|瑞士日內瓦|瑞士伯恩|2
+電流強度的單位是安培（符號 A），電阻值的單位是歐姆（符號 Ω），那麼，電位、電位差（電壓）、電動勢的單位是甚麼？|法拉（符號 F）|瓦特（符號 W）|伏特（符號 V）|3
+以下哪一齣電影不是柯德莉·夏萍（Audrey Kathleen Hepburn-Ruston）的代表作？|《珠光寶氣》（Breakfast at Tiffany's）|《金枝玉葉》（Roman Holiday）|《北非諜影》（Casablanca）|3
+2026年11月時，伊索（Aesop）、植村秀（shu uemura）、巴黎蘭蔻（Lancôme Paris），均為哪家化妝品集團旗下的品牌？|愛馬仕（Hermès）|酩悅·軒尼詩-路易·威登集團（LVMH Moët Hennessy Louis Vuitton）|法國萊雅集團（L'Oréal S.A.）|3
+甘納許（法語：ganache）是由巧克力和鮮奶油組成的奶油，主要用於夾心巧克力的軟心和糕點，ganache在法語中解作甚麼？|順滑|笨蛋|禮物|2
+「人固有一死，或重於泰山，或輕於鴻毛。」當中的「鴻」是指甚麼？|時間|雲|雁|3
+以下哪一個是11的倍數？|123320|123321|123322|2
+《莫爾格街兇殺案》（The Murders in the Rue Morgue）是艾德加·愛倫·坡創作的短篇小說，開創了哪類型小說的先河？|偵探小說|書信體小說|微型小說|1
+鴨嘴獸是哺乳動物，牠們是如何繁殖的呢？|卵生|胎生|卵胎生|1
+第一齣奪得奧斯卡最佳動畫（長片）獎的非美國電影是甚麼？|《千與千尋》|《白雪公主》|《我在伊朗長大》|1
+超級瑪利歐兄弟（孖寶兄弟）是那家公司推出的遊戲系列？|任天堂|索尼|萬代|1
+</script>
+
 <script>
 "use strict";
 
 const $ = id => document.getElementById(id);
+const STAGES = 5;
+const REGULAR_PER_STAGE = 49;
+const STAGE_SIZE = REGULAR_PER_STAGE + 1;
+const TOTAL_QUESTIONS = STAGES * STAGE_SIZE;
 const POINTS = 10;
-const STAGE_LENGTHS = [50, 50, 99];
-const STAGE_THRESHOLDS = [10, 10, 20];
+const STAGE_THRESHOLDS = [10, 10, 10, 10, 10];
 const TOTAL_THRESHOLD = 50;
-const TOTAL = STAGE_LENGTHS.reduce((sum, length) => sum + length, 0);
+const TOTAL_HASH = "#total-results";
+const RESULT_KEY = "quiz-five-stage-result";
 const LETTERS = "ABC";
+const PANELS = ["welcome", "game", "summary", "total"];
 
 const bonuses = [
   "《莊子》「吾生也有涯，而知也無涯。以有涯隨無涯，殆已。」你同意嗎？",
   "子曰：「學而時習之，不亦說乎？」你同意嗎？",
-  "《論語．為政》子曰：「溫故而知新，可以為師矣。」你同意嗎？"
+  "《論語．為政》子曰：「溫故而知新，可以為師矣。」你同意嗎？",
+  "《論語．述而》子曰：「三人行，必有我師焉。擇其善者而從之，其不善者而改之。」你同意嗎？",
+  "《莊子·內篇·齊物論》「大知閑閑，小知閒閒；大言炎炎，小言詹詹。」你同意嗎？"
 ].map(text => ({
   text,
   options: ["同意", "不同意", "不知道"],
   bonus: true
 }));
 
-let rounds, stage, index, answered, correctCounts, selections;
+let rounds;
+let run = null;
 
 function buildRounds() {
-  const questions = $("bank").textContent.split(/\r?\n/)
-    .filter(line => line.trim())
-    .map((line, i) => {
+  return Array.from({ length: STAGES }, (_, stage) => {
+    const stageNumber = stage + 1;
+    const lines = $(`bank-${stageNumber}`).textContent
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean);
+
+    if (lines.length !== REGULAR_PER_STAGE) {
+      throw new Error(
+        `第 ${stageNumber} 階段應有 ${REGULAR_PER_STAGE} 道常識題，目前有 ${lines.length} 道。`
+      );
+    }
+
+    const questions = lines.map((line, i) => {
       const cells = line.split("|").map(cell => cell.trim());
       const [text, a, b, c, key] = cells;
       if (cells.length !== 5 || !text || !a || !b || !c || !/^[123]$/.test(key)) {
-        throw new Error(`題庫第 ${i + 1} 題格式有誤。`);
+        throw new Error(`第 ${stageNumber} 階段第 ${i + 1} 題格式有誤。`);
       }
       return { text, options: [a, b, c], correct: Number(key) - 1 };
     });
 
-  const expected = TOTAL - bonuses.length;
-  if (questions.length !== expected) {
-    throw new Error(`題庫應有 ${expected} 道普通題，目前有 ${questions.length} 道。`);
-  }
-
-  let offset = 0;
-  return STAGE_LENGTHS.map((length, i) => {
-    const end = offset + length - 1;
-    const round = [...questions.slice(offset, end), bonuses[i]];
-    offset = end;
-    return round;
+    return [...questions, bonuses[stage]];
   });
 }
 
 function show(panel, focusId) {
-  for (const id of ["welcome", "game", "summary"]) $(id).hidden = id !== panel;
+  for (const id of PANELS) $(id).hidden = id !== panel;
   $(focusId).focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
 
 function start() {
-  stage = index = answered = 0;
-  correctCounts = rounds.map(() => 0);
-  selections = rounds.map(() => []);
+  if (!rounds) return;
+  try { sessionStorage.removeItem(RESULT_KEY); } catch {}
+  run = {
+    stage: 0,
+    index: 0,
+    answered: 0,
+    counts: Array(STAGES).fill(0),
+    selections: Array.from({ length: STAGES }, () => [])
+  };
   renderQuestion();
 }
 
 function renderQuestion() {
-  const currentStage = stage;
-  const currentIndex = index;
-  const round = rounds[stage];
-  const item = round[index];
+  const currentRun = run;
+  const { stage, index, answered } = currentRun;
+  const item = rounds[stage][index];
 
-  $("stage").textContent = `第 ${stage + 1} 階段／共 ${rounds.length} 階段`;
-  $("position").textContent = `本階段第 ${index + 1}／${round.length} 題`;
+  $("stage").textContent = `第 ${stage + 1} 階段／共 ${STAGES} 階段`;
+  $("position").textContent = `本階段第 ${index + 1}／${STAGE_SIZE} 題`;
+  $("progress").value = answered;
   $("question").textContent = item.text;
   $("bonus").hidden = !item.bonus;
-  $("progress").value = answered;
   $("choices").replaceChildren();
 
-  item.options.forEach((option, i) => {
+  item.options.forEach((option, selected) => {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "choice";
-    button.textContent = `${LETTERS[i]}．${option}`;
-    button.addEventListener("click", () => choose(currentStage, currentIndex, i));
+    button.textContent = `${LETTERS[selected]}．${option}`;
+    button.addEventListener("click", () => choose(currentRun, stage, index, selected));
     $("choices").append(button);
   });
 
   show("game", "question");
 }
 
-function choose(questionStage, questionIndex, selected) {
-  if ($("game").hidden || questionStage !== stage || questionIndex !== index) return;
-  if (selections[stage][index] !== undefined) return;
+function choose(currentRun, stage, index, selected) {
+  if (
+    run !== currentRun || $("game").hidden ||
+    stage !== run.stage || index !== run.index ||
+    run.selections[stage][index] !== undefined
+  ) return;
 
   const item = rounds[stage][index];
-  const right = Boolean(item.bonus || selected === item.correct);
-  selections[stage][index] = { selected, right };
-  if (right) correctCounts[stage]++;
-  answered++;
-  index++;
+  const right = item.bonus === true || selected === item.correct;
 
-  if (index === rounds[stage].length) renderSummary();
+  run.selections[stage][index] = { selected, right };
+  if (right) run.counts[stage]++;
+  run.answered++;
+  run.index++;
+  $("progress").value = run.answered;
+
+  if (run.index === STAGE_SIZE) renderStageSummary();
   else renderQuestion();
 }
 
-function showResultImage(id, number, correctCount, threshold) {
-  const img = $(id);
-  const happy = correctCount > threshold;
-  img.alt = happy ? "開心表情" : "難過表情";
-  img.hidden = false;
-  img.src = `./${happy ? "happy" : "sad"}${number}.png`;
+function formatScore(correct, questionCount) {
+  return `答對 ${correct}／${questionCount} 題（${correct * POINTS}／${questionCount * POINTS} 分）`;
 }
 
-function formatScore(correctCount, questionCount) {
-  return `${correctCount * POINTS} ／ ${questionCount * POINTS} 分`;
+function showResultImage(id, number, happy) {
+  const image = $(id);
+  image.alt = happy ? "開心表情" : "難過表情";
+  image.hidden = false;
+  image.src = `./${happy ? "happy" : "sad"}${number}.png`;
 }
 
-function renderSummary() {
-  const finished = stage === rounds.length - 1;
-  const round = rounds[stage];
+function renderStageSummary() {
+  const { stage, counts, selections } = run;
+  const finished = stage === STAGES - 1;
+  const correct = counts[stage];
 
   $("summary-title").textContent = finished
-    ? "第三階段完成！比賽結束"
+    ? "第五階段完成！"
     : `第 ${stage + 1} 階段完成！`;
-
-  $("result").textContent = `本階段成績：${formatScore(correctCounts[stage], round.length)}`;
-  showResultImage("stage-image", stage + 1, correctCounts[stage], STAGE_THRESHOLDS[stage]);
-
-  $("total-result").hidden = !finished;
-  $("breakdown").hidden = !finished;
-  $("breakdown").replaceChildren();
-
-  if (finished) {
-    const overallCorrect = correctCounts.reduce((sum, count) => sum + count, 0);
-    $("total-result").textContent = `總成績：${formatScore(overallCorrect, TOTAL)}`;
-    showResultImage("total-image", 4, overallCorrect, TOTAL_THRESHOLD);
-
-    rounds.forEach((questions, i) => {
-      const li = document.createElement("li");
-      li.textContent = `第 ${i + 1} 階段：${formatScore(correctCounts[i], questions.length)}`;
-      $("breakdown").append(li);
-    });
-  } else {
-    $("total-result").textContent = "";
-    $("total-image").hidden = true;
-    $("total-image").removeAttribute("src");
-  }
+  $("stage-result").textContent = `本階段成績：${formatScore(correct, STAGE_SIZE)}`;
+  showResultImage("stage-image", stage + 1, correct > STAGE_THRESHOLDS[stage]);
+  $("next-stage").hidden = finished;
+  $("view-total").hidden = !finished;
 
   const review = document.createDocumentFragment();
-  round.forEach((item, i) => {
+  rounds[stage].forEach((item, i) => {
     const { selected, right } = selections[stage][i];
-    const li = document.createElement("li");
+    const row = document.createElement("li");
     const question = document.createElement("strong");
     const choice = document.createElement("div");
     const answer = document.createElement("div");
@@ -452,36 +595,107 @@ function renderSummary() {
     verdict.textContent = right ? "正確。" : "錯誤。";
     verdict.className = `verdict ${right ? "correct" : "wrong"}`;
 
-    li.append(question, choice, answer, verdict);
-    review.append(li);
+    row.append(question, choice, answer, verdict);
+    review.append(row);
   });
-
   $("review").replaceChildren(review);
-  $("continue").hidden = finished;
-  $("replay").hidden = !finished;
   show("summary", "summary-title");
 }
 
-// If a local image is missing, keep the score and review visible.
+function readSavedCounts() {
+  try {
+    const counts = JSON.parse(sessionStorage.getItem(RESULT_KEY));
+    if (
+      Array.isArray(counts) && counts.length === STAGES &&
+      counts.every(count => Number.isInteger(count) && count >= 0 && count <= STAGE_SIZE)
+    ) return counts;
+  } catch {
+    // The game still works if browser storage is unavailable.
+  }
+  return null;
+}
+
+function renderTotal() {
+  const finishedRun = run?.answered === TOTAL_QUESTIONS;
+  const counts = finishedRun ? run.counts : readSavedCounts();
+
+  $("back-to-stage").hidden = !finishedRun;
+  $("breakdown").replaceChildren();
+  $("total-breakdown").hidden = !counts;
+  $("total-image").hidden = true;
+
+  if (counts) {
+    const totalCorrect = counts.reduce((sum, count) => sum + count, 0);
+    $("total-result").textContent = formatScore(totalCorrect, TOTAL_QUESTIONS);
+    showResultImage("total-image", 6, totalCorrect > TOTAL_THRESHOLD);
+    counts.forEach(count => {
+      const row = document.createElement("li");
+      row.textContent = formatScore(count, STAGE_SIZE);
+      $("breakdown").append(row);
+    });
+  } else {
+    $("total-result").textContent = "未有總成績。請先完成全部五個階段。";
+  }
+
+  show("total", "total-title");
+}
+
+function renderRoute() {
+  if (location.hash === TOTAL_HASH) {
+    document.title = "總成績｜常識問答比賽";
+    renderTotal();
+    return;
+  }
+
+  document.title = "常識問答比賽";
+  if (!run) show("welcome", "welcome-title");
+  else if (run.index === STAGE_SIZE) renderStageSummary();
+  else renderQuestion();
+}
+
+$("start").addEventListener("click", start);
+
+$("next-stage").addEventListener("click", () => {
+  if ($("summary").hidden || !run || run.stage >= STAGES - 1) return;
+  run.stage++;
+  run.index = 0;
+  renderQuestion();
+});
+
+$("view-total").addEventListener("click", () => {
+  if ($("summary").hidden || run?.answered !== TOTAL_QUESTIONS) return;
+  try { sessionStorage.setItem(RESULT_KEY, JSON.stringify(run.counts)); } catch {}
+  location.hash = TOTAL_HASH;
+});
+
+$("back-to-stage").addEventListener("click", () => {
+  location.hash = "";
+});
+
+$("replay").addEventListener("click", () => {
+  run = null;
+  try { sessionStorage.removeItem(RESULT_KEY); } catch {}
+  if (location.hash) location.hash = "";
+  else renderRoute();
+});
+
 for (const id of ["stage-image", "total-image"]) {
   $(id).addEventListener("error", () => { $(id).hidden = true; });
 }
+document.querySelector(".intro-image").addEventListener("error", event => {
+  event.currentTarget.hidden = true;
+});
 
 try {
   rounds = buildRounds();
-  $("start").addEventListener("click", start);
-  $("replay").addEventListener("click", start);
-  $("continue").addEventListener("click", () => {
-    if ($("summary").hidden || stage >= rounds.length - 1) return;
-    stage++;
-    index = 0;
-    renderQuestion();
-  });
 } catch (error) {
-  $("intro").textContent = error.message;
-  $("intro").setAttribute("role", "alert");
+  $("bank-error").textContent = error.message;
+  $("bank-error").hidden = false;
   $("start").disabled = true;
 }
+
+window.addEventListener("hashchange", renderRoute);
+renderRoute();
 </script>
 </body>
 </html>
